@@ -18,6 +18,44 @@ export const Navbar: React.FC = () => {
 
   const mailtoHref = `mailto:${profileData.email}?subject=${encodeURIComponent('Contacto desde tu Portafolio')}`;
 
+  const navItems = [
+    { href: '#inicio', label: 'Inicio' },
+    { href: '#proyectos', label: 'Proyectos' },
+    { href: '#skills', label: 'Habilidades' },
+    { href: '#contacto', label: 'Contacto' },
+  ];
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    const wasMobileOpen = mobileMenuOpen;
+    setMobileMenuOpen(false);
+
+    const scrollToTarget = () => {
+      if (href === '#inicio') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const targetId = href.replace('#', '');
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      const headerOffset = 84;
+      const elementTop = target.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({
+        top: Math.max(0, elementTop - headerOffset),
+        behavior: 'smooth',
+      });
+    };
+
+    if (wasMobileOpen) {
+      // Espera un frame para que el cierre del cajón móvil no interrumpa el scroll
+      window.setTimeout(scrollToTarget, 60);
+    } else {
+      scrollToTarget();
+    }
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 pointer-events-none">
       <div
@@ -29,7 +67,11 @@ export const Navbar: React.FC = () => {
       >
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <a href="#inicio" className="flex items-center gap-3 group">
+          <a
+            href="#inicio"
+            onClick={(e) => handleNavClick(e, '#inicio')}
+            className="flex items-center gap-3 group"
+          >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-500 via-cyan-400 to-pink-500 p-[1.5px] shadow-lg shadow-violet-500/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-300">
               <div className="w-full h-full bg-[#0c0e1d]/90 backdrop-blur-md rounded-[10px] flex items-center justify-center">
                 <Code2 className="w-5 h-5 text-cyan-300 group-hover:text-pink-300 transition-colors duration-300" />
@@ -47,15 +89,11 @@ export const Navbar: React.FC = () => {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
-            {[
-              { href: '#inicio', label: 'Inicio' },
-              { href: '#proyectos', label: 'Proyectos' },
-              { href: '#skills', label: 'Habilidades' },
-              { href: '#contacto', label: 'Contacto' },
-            ].map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
                 className="px-3.5 py-1.5 rounded-xl hover:text-white hover:bg-white/10 transition-all duration-200"
               >
                 {item.label}
@@ -104,17 +142,12 @@ export const Navbar: React.FC = () => {
               className="md:hidden overflow-hidden"
             >
               <div className="pt-4 pb-2 mt-3 border-t border-white/10 space-y-2">
-                {[
-                  { href: '#inicio', label: 'Inicio' },
-                  { href: '#proyectos', label: 'Proyectos' },
-                  { href: '#skills', label: 'Habilidades' },
-                  { href: '#contacto', label: 'Contacto' },
-                ].map((item) => (
+                {navItems.map((item) => (
                   <a
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 font-medium transition-colors"
+                    onClick={(e) => handleNavClick(e, item.href)}
+                    className="block px-3 py-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 font-medium transition-colors"
                   >
                     {item.label}
                   </a>
@@ -124,6 +157,7 @@ export const Navbar: React.FC = () => {
                     href={profileData.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => setMobileMenuOpen(false)}
                     className="p-2.5 rounded-xl glass-pill text-slate-200 flex items-center gap-2 text-sm"
                   >
                     <GithubIcon className="w-4 h-4" />
@@ -131,6 +165,7 @@ export const Navbar: React.FC = () => {
                   </a>
                   <a
                     href={mailtoHref}
+                    onClick={() => setMobileMenuOpen(false)}
                     className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-500 text-white font-semibold text-sm text-center shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2"
                   >
                     <Mail className="w-4 h-4" />
